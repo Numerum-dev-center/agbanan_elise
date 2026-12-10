@@ -1,0 +1,143 @@
+Très bon choix. Nous allons transformer notre Task Manager en une plateforme de signalements citoyens, sans reconstruire le projet depuis zéro.
+
+L'objectif est de créer une application web permettant de déclarer des problèmes rencontrés dans son quartier et de suivre leur prise en charge : dépôts sauvages d'ordures, fuites d'eau, routes dégradées, lampadaires en panne, caniveaux bouchés, etc.
+
+Le principe technique reste le même : React + Vite + Axios + React Router + Context API + json-server. Nous changeons principalement le modèle de données, les pages et les règles métier.
+1. Définition du projet
+Nom provisoire : Signalements citoyens
+
+Une plateforme qui permet de :
+- déclarer un problème observé dans son environnement ;
+- consulter les signalements enregistrés ;
+- suivre leur état de traitement ;
+- modifier ou supprimer un signalement ;
+- visualiser quelques statistiques sur les problèmes déclarés.
+Pour notre première version, nous simulerons le traitement des signalements dans l'application. Nous ne dépendrons pas d'une véritable mairie ou d'un service municipal.
+2. Périmètre fonctionnel du MVP
+Voici les fonctionnalités que je te propose de réaliser.
+Module	Fonctionnalités
+Authentification	Connexion et déconnexion simulées
+Tableau de bord	Nombre total, en attente, en cours et résolus
+Signalements	Afficher la liste des signalements
+Création	Déclarer un nouveau problème
+Modification	Modifier les informations d'un signalement
+Suppression	Supprimer un signalement
+Suivi	Changer le statut d'un signalement
+Navigation	Passer d'une page à une autre
+
+Trois statuts suffisent pour commencer :
+- pending : En attente
+- in_progress : En cours de traitement
+- resolved : Résolu
+Catégories initiales :
+- Déchets et insalubrité
+- Eau et assainissement
+- Routes et voirie
+- Éclairage public
+- Autres problèmes
+Nous garderons les fonctionnalités avancées — géolocalisation, photos, notifications, comptes citoyens multiples et intégration avec des services municipaux — hors du MVP.
+3. Modèle de données
+C'est le changement le plus important : nous allons remplacer l'objet Task par un objet Report (signalement).
+
+Chaque signalement aura cette structure :
+{
+  id: "1",
+  title: "Dépôt sauvage d'ordures",
+  description: "Des déchets sont abandonnés près du marché.",
+  category: "Déchets et insalubrité",
+  location: "Marché de Bè, Lomé",
+  status: "pending",
+  createdAt: "2026-12-09"
+}
+
+
+Voici le rôle de chaque propriété :
+Propriété	Rôle
+id	Identifiant unique
+title	Titre du problème
+description	Description détaillée
+category	Catégorie du problème
+location	Lieu où le problème a été constaté
+status	État du traitement
+createdAt	Date de déclaration
+
+Le champ completed de notre ancien projet disparaît. Il est remplacé par status, qui nous permet de gérer trois états au lieu d'un simple booléen.
+4. Organisation des pages
+Nous allons conserver notre structure actuelle et l'adapter progressivement.
+Structure de navigation
+/login — Connexion
+
+Connexion de démonstration à l'espace de gestion.
+
+
+/dashboard — Tableau de bord
+
+Vue globale et statistiques des signalements.
+
+
+/reports — Liste des signalements
+
+Consultation, modification, suppression et suivi.
+
+
+/reports/new — Nouveau signalement
+
+Formulaire de déclaration d'un problème.
+
+
+Pour cette première version, nous utiliserons une authentification simulée avec un seul espace de gestion. Nous n'allons pas développer un système complet de rôles et de permissions.
+5. Réutilisation de notre code actuel
+Voici concrètement comment nous allons faire évoluer les éléments existants.
+Code actuel	Nouveau code
+TasksContext.jsx	ReportsContext.jsx
+TasksContext	ReportsContext
+TasksProvider	ReportsProvider
+Tasks.jsx	Reports.jsx
+tasks	reports
+addTask()	addReport()
+updateTask()	updateReport()
+deleteTask()	deleteReport()
+/tasks	/reports
+db.json → tasks	db.json → reports
+
+Nous conserverons également :
+- services/api.js et sa configuration Axios ;
+- main.jsx et le système de Provider ;
+- Navbar.jsx, en adaptant ses liens ;
+- le mécanisme de chargement avec useEffect ;
+- les requêtes GET, POST, PATCH et DELETE ;
+- les formulaires contrôlés avec useState.
+Autrement dit, nous réutilisons les mécanismes que tu as déjà implémentés et nous les adaptons à un nouveau contexte métier.
+6. Ce que nous ne développerons pas maintenant
+Pour éviter de rendre le projet trop complexe, nous mettons de côté :
+- la géolocalisation GPS ;
+- l'envoi de photos ;
+- les notifications par SMS ou e-mail ;
+- la connexion à une véritable administration municipale ;
+- la gestion de plusieurs types d'utilisateurs.
+Ces fonctionnalités pourront constituer des évolutions futures.
+7. Notre feuille de route
+1. Étape 1 — Transformation du modèle de données
+   
+   Adapter db.json et remplacer les tâches par des signalements.
+2. Étape 2 — Transformation du Context
+   
+   Adapter TasksContext pour gérer les signalements avec Axios.
+3. Étape 3 — Gestion des signalements
+   
+   Adapter le formulaire et la liste pour créer, modifier, supprimer et changer le statut.
+4. Étape 4 — Tableau de bord
+   
+   Calculer les statistiques à partir des données disponibles.
+5. Étape 5 — Authentification et navigation
+   
+   Finaliser la connexion simulée et protéger les pages de gestion.
+6. Étape 6 — Interface et déploiement
+   
+   Améliorer le design, tester l'application et la déployer.
+
+   Avant de commencer : une décision importante
+Je te propose de conserver une distinction simple :
+- Déclarant : toute personne qui souhaite signaler un problème.
+- Gestionnaire : personne qui consulte les signalements et fait évoluer leur statut.
+Pour notre MVP, le formulaire de déclaration sera accessible dans l'espace de gestion après connexion. Nous pourrons ouvrir la déclaration au public dans une évolution ultérieure.
